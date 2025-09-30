@@ -1,57 +1,73 @@
 <?php
 
+require_once("Book.php");
+
 $books = [
-    1 => [
-        'title' => 'The Great Gatsby'
-        'author' => 'F. Scott Fitzgerald'
-    ]
-    2 => [
-        'title' => '1984'
-        'author' => 'George Orwell'
-    ]
-    3 => [
-        'title' => 'Pride and Prejudice'
-        'author' => 'Jane Austen'
-    ]
+    1 => new Book('The Great Gatsby', 'F. Scott Fitzgerald', 'available'),
+    2 => new Book('1984', 'George Orwell', 'available'),
+    3 => new Book('Pride and Prejudice', 'Jane Austen', 'available'),
 ];
 
-function addBook(&$books) {
+function addBook(&$books)
+{
     $title = readline("Enter title: ");
-    $books[] = ['title' => $title, 'author' => $author];
+    $author = readline("Enter author: ");
+    $books[] = new Book($title, $author, 'available');
 }
 
-function deleteBook() {
+function deleteBook(&$books)
+{
     $id = readline("Enter book ID you want to delete: ");
-    unset($bookList[$id]);
+    unset($books[$id]);
+    echo ('Book deleted');
 }
 
-function displayBook($id, $book) {
-    echo "ID: {$id} // Title: ". $book['title'] . " // Author: " . $book['author']. "\n\n";
+function display1(&$books)
+{
+    foreach ($books as $id => $book) {
+        echo "ID: {$id} // Title: " . $book->title . " // Author: " . $book->author . " // Status: " . $book->status . "\n\n";
+    }
+}
+
+function displayBook1(&$books)
+{
+    $id = readline("Enter id: ");
+    echo $books[$id]->displayBook();
+}
+
+
+function setStatus(&$books)
+{
+    $id = readline("Enter book ID: ");
+    $newStatus = readline('Enter status: ');
+    if ($newStatus == 'available' || $newStatus == 'not available') {
+        $books[$id]->setStatus($newStatus);
+    } else {
+        echo ('Incorrect input');
+        exit;
+    }
 }
 
 
 echo "\n\nWelcome to the Library\n";
 
 do {
+    $continue = true;
     echo "\n\n";
     echo "1 - show all books\n";
     echo "2 - show a book\n";
     echo "3 - add a book\n";
     echo "4 - delete a book\n";
-    echo "5 - quit\n\n";
+    echo "5 - set status\n";
+    echo "6 - quit\n\n";
     $choice = readline();
 
     switch ($choice) {
         case 1:
-            foreach ($books as $id => $book) {
-                displayBook($id, $book);
-            }
-
+            display1($books);
             break;
         case 2:
-            $id = readline("Enter book id: ");
-            displayBook($id, $books[$id]);
-
+            displayBook1($books);
             break;
         case 3:
             addBook($books);
@@ -60,6 +76,9 @@ do {
             deleteBook($books);
             break;
         case 5:
+            setStatus($books);
+            break;
+        case 6:
             echo "Goodbye!\n";
             $continue = false;
             break;
@@ -69,5 +88,4 @@ do {
         default:
             echo "Invalid choice\n";
     };
-
 } while ($continue == true);
